@@ -405,7 +405,7 @@ struct ChunkView: View {
             case .done(let chunk):
                 // Your order: original → with hints → grammar. Classic: with hints → original → grammar.
                 if showOriginal && originalFirst {
-                    original.foregroundStyle(.primary)
+                    collapsibleOriginal
                 }
                 HStack(alignment: .top, spacing: 8) {
                     Text(adapted(chunk))
@@ -432,7 +432,7 @@ struct ChunkView: View {
                     addMenu(chunk)
                 }
                 if showOriginal && !originalFirst {
-                    original.foregroundStyle(.primary)
+                    collapsibleOriginal
                 }
                 if selfCheck {
                     selfCheckBar(chunk)
@@ -573,6 +573,40 @@ struct ChunkView: View {
     }
 
     /// The unchanged paragraph, shown after the adapted one.
+    /// Folded by a click (remembered for all paragraphs): the original stays in the PDF on the left;
+    /// folded, one greyed line of it is left as a reminder.
+    @AppStorage("pane.originalCollapsed") private var originalCollapsed = false
+
+    private var collapsibleOriginal: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button {
+                withAnimation(.easeInOut(duration: 0.15)) { originalCollapsed.toggle() }
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: originalCollapsed ? "chevron.right" : "chevron.down")
+                        .font(.caption.weight(.semibold))
+                        .frame(width: 10)
+                    Text(L("pane.original_label")).font(.caption.weight(.medium))
+                    if originalCollapsed {
+                        Text(text.replacingOccurrences(of: "\n", with: " "))
+                            .font(.caption)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                            .foregroundStyle(.tertiary)
+                    }
+                }
+                .foregroundStyle(.secondary)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(originalCollapsed ? L("pane.original_expand") : L("pane.original_collapse"))
+            .accessibilityLabel(originalCollapsed ? L("pane.original_expand") : L("pane.original_collapse"))
+            if !originalCollapsed {
+                original.foregroundStyle(.primary)
+            }
+        }
+    }
+
     private var original: some View {
         Text(text)
             .font(PaneFont.original.font(base: fontSize))

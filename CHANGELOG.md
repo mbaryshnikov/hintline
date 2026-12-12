@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Translation pane: the original paragraph folds and unfolds with one click on "Original" (remembered for
+  all paragraphs; folded, one grey line stays as a reminder). ⌥⌘O still hides it completely.
+
 ## Unreleased — technical books
 - Reading by paragraph understands the layout of technical books (found by figure captions or code):
   program code and labels inside drawings stay in the PDF only (not translated, skipped by ⌥↓),
