@@ -1,0 +1,33 @@
+# macOS
+.DS_Store
+._*
+# SwiftPM / Xcode build output
+.build/
+.build-*/
+.swiftpm/
+/Packages/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+build/
+*.ipa
+*.dSYM
+*.dSYM.zip
+# The iPhone project uses only local packages
+iOS/HintCards/HintCards.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+# Built app and logs
+/*.app
+build.log
+*.zip
+SHA256SUMS.txt
+# Local, personal or copyrighted material — never published
+_to_delete/
+Tools/ab_text.txt
+Tools/snapshot.tgz
+*.local.xcconfig
+*.p12
+*.mobileprovision
+.env
+Tools/voice_clone/
+Tools/structure_check.swift
+Tools/structure_check.sh

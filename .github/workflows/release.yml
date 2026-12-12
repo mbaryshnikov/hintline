@@ -1,0 +1,43 @@
+name: release
+# Push a tag like v0.1.0 → the Mac app is built, zipped with a SHA-256 checksum and published as a release.
+# The app is signed ad hoc (no paid Apple membership): users open it once via "Open Anyway" (see README).
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+jobs:
+  mac:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: .build
+          key: spm-${{ runner.os }}-${{ hashFiles('Package.swift', 'Package.resolved') }}
+      - name: Build
+        env:
+          HINTLINE_VERSION: ${{ env.VERSION }}
+          HINTLINE_REQUIRE_KOKORO: "1"
+        run: ./build_app.sh --no-install
+      - run: codesign --verify --deep --strict --verbose=2 "Hintline.app"
+      - name: Package
+        run: |
+          ZIP="Hintline-${VERSION}-macOS-arm64.zip"
+          ditto -c -k --keepParent "Hintline.app" "$ZIP"
+          shasum -a 256 "$ZIP" > SHA256SUMS.txt
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: Hintline-*.zip
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" Hintline-*.zip SHA256SUMS.txt \
+            --title "Hintline $VERSION" --generate-notes \
+            $([[ "$VERSION" == *-* ]] && echo --prerelease)

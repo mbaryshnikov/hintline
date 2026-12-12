@@ -1,0 +1,44 @@
+name: build
+# Checks every change: language files, licence copies, the Mac app and the iPhone app.
+# A private repository spends paid macOS minutes, so this runs on pull requests and by hand;
+# switch on "push" when the repository is public (public repositories build for free).
+on:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Interface languages
+        run: python3 scripts/check_l10n.py .
+      - name: Licence texts shipped inside the apps are the same as in the repository
+        run: |
+          for f in LICENSE NOTICE THIRD_PARTY_NOTICES.md; do
+            cmp "$f" "HintCardsCore/Sources/HintCardsCore/Legal/$f"
+          done
+  mac:
+    needs: checks
+    runs-on: xcode-27            # macOS 27 + Xcode 27, Apple silicon
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .build
+          key: spm-${{ runner.os }}-${{ hashFiles('Package.swift', 'Package.resolved') }}
+      - name: Build Hintline.app
+        env:
+          HINTLINE_REQUIRE_KOKORO: "1"
+        run: ./build_app.sh --no-install
+      - run: codesign --verify --deep --strict --verbose=2 "Hintline.app"
+  ios:
+    needs: checks
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Hint Cards for the simulator (no signing)
+        run: |
+          xcodebuild -project iOS/HintCards/HintCards.xcodeproj -scheme HintCards \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build

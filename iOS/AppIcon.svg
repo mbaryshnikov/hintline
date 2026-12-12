@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFB347"/>
+      <stop offset="0.55" stop-color="#FF8A1F"/>
+      <stop offset="1" stop-color="#E8620C"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F1ECE4"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#7A2E00" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <!-- full-bleed square: iOS rounds the corners itself -->
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+
+  <!-- back card (tilted) -->
+  <g filter="url(#shadow)" transform="rotate(-11 512 512)">
+    <rect x="226" y="296" width="560" height="380" rx="44" fill="#F1ECE4"/>
+  </g>
+  <g transform="rotate(-11 512 512)" stroke-linecap="round" opacity="0.55">
+    <line x1="290" y1="360" x2="470" y2="360" stroke="#5B4A3A" stroke-width="14"/>
+  </g>
+
+  <!-- front card -->
+  <g filter="url(#shadow)" transform="rotate(5 512 560)">
+    <rect x="238" y="372" width="560" height="380" rx="44" fill="url(#card)"/>
+  </g>
+  <g transform="rotate(5 512 560)" stroke-linecap="round">
+    <!-- word with interlinear translation -->
+    <line x1="300" y1="470" x2="640" y2="470" stroke="#5B4A3A" stroke-width="30" opacity="0.88"/>
+    <line x1="300" y1="522" x2="560" y2="522" stroke="#FF8A1F" stroke-width="18"/>
+    <!-- example sentence -->
+    <line x1="300" y1="604" x2="720" y2="604" stroke="#5B4A3A" stroke-width="14" opacity="0.55"/>
+    <line x1="300" y1="644" x2="640" y2="644" stroke="#FF8A1F" stroke-width="10" opacity="0.8"/>
+    <!-- bookmark ribbon -->
+    <path d="M700 372 L 700 470 L 727 445 L 754 470 L 754 372 Z" fill="#C8410A"/>
+  </g>
+</svg>
